@@ -151,12 +151,20 @@ jobs:
           fi
           ./build.py --flutter --hwcodec --unix-file-copy-paste ${{ matrix.job.extra-build-args }}
 
+      - name: Archive compiled app for packaging recovery
+        run: ditto -c -k --keepParent flutter/build/macos/Build/Products/Release/RustDesk.app compiled.zip
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: macOS-intermediate-unsigned
+          path: compiled.zip
+          retention-days: 1
+
       - name: Package local development build
         run: |
           app=flutter/build/macos/Build/Products/Release/RustDesk.app
           test -x "$app/Contents/MacOS/service"
-          lipo -verify_arch arm64 "$app/Contents/MacOS/RustDesk"
-          lipo -verify_arch arm64 "$app/Contents/MacOS/service"
+          lipo "$app/Contents/MacOS/RustDesk" -verify_arch arm64
+          lipo "$app/Contents/MacOS/service" -verify_arch arm64
           codesign --force --sign - "$app/Contents/MacOS/service"
           codesign --force --sign - --preserve-metadata=entitlements "$app"
           codesign --verify --deep --strict "$app"
