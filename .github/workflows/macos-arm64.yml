@@ -11,6 +11,7 @@ env:
   MAC_RUST_VERSION: "1.81"
   FLUTTER_VERSION: "3.24.5"
   VCPKG_COMMIT_ID: "6f29f12e82a8293156836ad81cc9bf5af41fe836"
+  VCPKG_BINARY_SOURCES: "clear"
   CMAKE_POLICY_VERSION_MINIMUM: "3.5"
 
 jobs:
@@ -84,9 +85,11 @@ jobs:
         uses: lukka/run-vcpkg@v11
         with:
           vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
-          doNotCache: false
+          doNotCache: true
 
       - name: Install vcpkg dependencies
+        env:
+          VCPKG_BINARY_SOURCES: "clear"
         run: |
           if ! $VCPKG_ROOT/vcpkg \
             install \
